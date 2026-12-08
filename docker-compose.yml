@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bazax
+      POSTGRES_USER: bazax
+      POSTGRES_PASSWORD: bazax
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bazax -d bazax"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://bazax:bazax@postgres:5432/bazax
+      JWT_SECRET: local-dev-secret
+      PANEL_USER: admin
+      PANEL_PASSWORD: bazax
+      DISCORD_WEBHOOK_URL: ""
+      STAGE_DIR: /app/_stage
+    ports:
+      - "8000:8000"
+    volumes:
+      - stage:/app/_stage
+
+volumes:
+  pgdata:
+  stage:
