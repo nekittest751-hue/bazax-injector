@@ -1,0 +1,32 @@
+databases:
+  - name: bazax-db
+    databaseName: bazax
+    user: bazax
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: bazax-server
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bazax-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PANEL_USER
+        value: admin
+      - key: PANEL_PASSWORD
+        generateValue: true
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: STAGE_DIR
+        value: /app/_stage
